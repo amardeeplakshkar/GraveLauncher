@@ -1,0 +1,5 @@
+# Pinned mcpelauncher source used to build the bundled Bedrock runtime.
+# Sourced by scripts/build_bedrock_runtime.sh. Bump all three values together after testing.
+MCPELAUNCHER_REPO="https://github.com/minecraft-linux/mcpelauncher-manifest.git"
+MCPELAUNCHER_TAG="v1.8.7"
+MCPELAUNCHER_COMMIT="fb58aa2dbd966573844fc3fe53dadcddb6719009"

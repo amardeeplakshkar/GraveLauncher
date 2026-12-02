@@ -15,6 +15,17 @@ strip target/x86_64-unknown-linux-gnu/release/grave_launcher
 mkdir -p dist
 mv target/x86_64-unknown-linux-gnu/release/grave_launcher dist/GraveLauncher-Linux-x86_64
 
+# Bedrock (Pocket Edition) runtime. Phase 0: build and stage only (target/bedrock-runtime/stage),
+# not yet bundled into packages. Failures don't block Java releases unless GRAVE_REQUIRE_BEDROCK_RUNTIME=1.
+if [[ "${GRAVE_SKIP_BEDROCK_RUNTIME:-0}" != 1 ]]; then
+    if ! scripts/build_bedrock_runtime.sh --install-deps; then
+        if [[ "${GRAVE_REQUIRE_BEDROCK_RUNTIME:-0}" == 1 ]]; then
+            exit 1
+        fi
+        echo "::warning::Bedrock runtime build failed; continuing without it"
+    fi
+fi
+
 cargo install cargo-packager
 env -u CARGO_PACKAGER_SIGN_PRIVATE_KEY cargo packager --config '{'\
 '  "name": "grave-launcher",'\
