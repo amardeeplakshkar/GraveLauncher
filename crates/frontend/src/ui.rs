@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     component::{generic_title_bar::TitleBarState, main_title_bar::MainTitleBar, menu::{MenuGroup, MenuGroupItem}, page_path::PagePath, resize_panel::{ResizePanel, ResizePanelState}, shrinking_text::ShrinkingText}, entity::{
         DataEntities, account::AccountExt, instance::{InstanceAddedEvent, InstanceEntries, InstanceEntry, InstanceModifiedEvent, InstanceMovedToTopEvent, InstanceRemovedEvent}
-    }, icon::PandoraIcon, interface_config::InterfaceConfig, pages::{curseforge_page::CurseforgeSearchPage, import::ImportPage, instance::instance_page::InstancePage, instances_page::InstancesPage, modrinth_page::ModrinthSearchPage, modrinth_project_page::ModrinthProjectPage, page::Page, quickplay::QuickplayPage, skins_page::SkinsPage, syncing_page::SyncingPage}, png_render_cache,
+    }, icon::PandoraIcon, interface_config::InterfaceConfig, pages::{curseforge_page::CurseforgeSearchPage, import::ImportPage, instance::instance_page::InstancePage, instances_page::InstancesPage, modrinth_page::ModrinthSearchPage, modrinth_project_page::ModrinthProjectPage, page::Page, pocket_edition_page::PocketEditionPage, quickplay::QuickplayPage, skins_page::SkinsPage, syncing_page::SyncingPage}, png_render_cache,
 };
 
 pub struct LauncherUI {
@@ -57,6 +57,7 @@ pub enum PageType {
     InstancePage {
         name: SharedString,
     },
+    PocketEdition,
 }
 
 impl PageType {
@@ -80,6 +81,7 @@ impl PageType {
                 }
             },
             PageType::Import => t::import::label().into(),
+            PageType::PocketEdition => t::pocket_edition::title().into(),
             PageType::Syncing => t::instance::sync::label().into(),
             PageType::ModrinthProject { project_title, .. } => project_title.clone(),
             PageType::InstancePage { name } => {
@@ -101,6 +103,7 @@ pub enum LauncherPage {
     Syncing(Entity<SyncingPage>),
     ModrinthProject(Entity<ModrinthProjectPage>),
     InstancePage(Entity<InstancePage>),
+    PocketEdition(Entity<PocketEditionPage>),
 }
 
 impl LauncherPage {
@@ -121,6 +124,7 @@ impl LauncherPage {
             LauncherPage::Syncing(entity) => process(entity, window, cx),
             LauncherPage::ModrinthProject(entity) => process(entity, window, cx),
             LauncherPage::InstancePage(entity) => process(entity, window, cx),
+            LauncherPage::PocketEdition(entity) => process(entity, window, cx),
         };
 
         let config = InterfaceConfig::get(cx);
@@ -323,6 +327,9 @@ impl LauncherUI {
             PageType::Syncing => {
                 Ok(LauncherPage::Syncing(cx.new(|cx| SyncingPage::new(data, window, cx))))
             },
+            PageType::PocketEdition => {
+                Ok(LauncherPage::PocketEdition(cx.new(|cx| PocketEditionPage::new(data, window, cx))))
+            },
             PageType::ModrinthProject { project_id, install_for, project_title } => {
                 let install_for_id = install_for.as_ref().map(|name| InstanceEntries::find_id_by_name(&data.instances, name, cx));
 
@@ -451,6 +458,9 @@ impl Render for LauncherUI {
                 (true, t::instance::title(), PandoraIcon::Box, PageType::Instances),
                 (show_skins, t::skins::title(), PandoraIcon::FaceSlightlySmiling, PageType::Skins),
             ]),
+            (t::pocket_edition::title(), &[
+                (true, t::instance::title(), PandoraIcon::Smartphone, PageType::PocketEdition),
+            ]),
             (t::instance::content::title(), &[
                 (true, t::modrinth::name(), PandoraIcon::CircleCheck, PageType::Modrinth { installing_for: None }),
                 (true, t::curseforge::name(), PandoraIcon::Anvil, PageType::Curseforge { installing_for: None }),
@@ -462,7 +472,7 @@ impl Render for LauncherUI {
         ];
 
         let sidebar_pages = if !iconized_sidebar {
-            let mut groups: heapless::Vec<MenuGroup, 4> = heapless::Vec::new();
+            let mut groups: heapless::Vec<MenuGroup, 5> = heapless::Vec::new();
 
             for (group_name, group_entries) in page_groups {
                 let mut group = MenuGroup::new(*group_name);
