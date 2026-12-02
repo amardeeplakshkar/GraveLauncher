@@ -5142,3 +5142,15 @@ hu = "mp"
 ru = "с"
 fr = "s"
 it = "s"
+
+[pocket_edition.title]
+en = "Pocket Edition"
+
+[pocket_edition.no_instances]
+en = "No Pocket Edition instances yet"
+
+[pocket_edition.description]
+en = "Bedrock (Android) versions run through mcpelauncher on Linux and macOS. Requires owning Minecraft on Google Play."
+
+[pocket_edition.coming_soon]
+en = "Pocket Edition instances are not available yet."
