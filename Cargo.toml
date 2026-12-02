@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/backend", "crates/bridge", "crates/reqwest_client", "crates/frontend", "crates/grave_launcher", "crates/nbt", "crates/schema", "crates/auth"]
+members = ["crates/backend", "crates/bridge", "crates/reqwest_client", "crates/frontend", "crates/grave_launcher", "crates/nbt", "crates/schema", "crates/auth", "crates/bedrock"]
 
 default-members = ["crates/grave_launcher"]
 
@@ -25,6 +25,7 @@ zbus-lockstep-macros = { path = "patches/zbus-lockstep-macros" }
 [workspace.dependencies]
 auth = { path = "crates/auth" }
 backend = { path = "crates/backend" }
+bedrock = { path = "crates/bedrock" }
 bridge = { path = "crates/bridge" }
 command = { path = "crates/command" }
 frontend = { path = "crates/frontend" }
